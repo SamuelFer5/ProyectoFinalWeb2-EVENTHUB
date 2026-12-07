@@ -255,6 +255,10 @@ async function cancelEvent(id, user) {
   event.status = 'cancelled';
   await event.save();
 
+  // Al cancelar el evento se cancelan sus reservaciones y entradas, y se avisa a los asistentes.
+  const reservationService = require('./reservationService');
+  await reservationService.cancelReservationsForEvent(event);
+
   const populated = await eventRepository.findById(event._id);
   return populated.toJSON();
 }

@@ -1,5 +1,6 @@
 const express = require('express');
 const eventController = require('../controllers/eventController');
+const reservationController = require('../controllers/reservationController');
 const authenticate = require('../middlewares/authMiddleware');
 const optionalAuthenticate = require('../middlewares/optionalAuthMiddleware');
 const authorize = require('../middlewares/roleMiddleware');
@@ -11,6 +12,10 @@ const {
   updateEventSchema,
   listEventsQuerySchema,
 } = require('../validators/eventValidator');
+const {
+  createReservationSchema,
+  eventReservationsSchema,
+} = require('../validators/reservationValidator');
 
 const router = express.Router();
 
@@ -66,6 +71,21 @@ router.post(
   validate(eventIdParamSchema),
   uploadEventImage,
   eventController.uploadImage
+);
+
+router.post(
+  '/:id/reservations',
+  authenticate,
+  authorize('attendee'),
+  validate(createReservationSchema),
+  reservationController.createReservation
+);
+router.get(
+  '/:id/reservations',
+  authenticate,
+  authorize('organizer', 'admin'),
+  validate(eventReservationsSchema),
+  reservationController.listEventReservations
 );
 
 module.exports = router;

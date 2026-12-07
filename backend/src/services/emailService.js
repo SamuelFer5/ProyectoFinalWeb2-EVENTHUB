@@ -62,6 +62,51 @@ async function sendPasswordResetEmail(user, token) {
   });
 }
 
+function formatDate(date) {
+  return new Date(date).toLocaleString('es-CR', {
+    dateStyle: 'full',
+    timeStyle: 'short',
+    timeZone: 'America/Costa_Rica',
+  });
+}
+
+async function sendReservationConfirmationEmail(user, event, reservation, ticket) {
+  const ticketsUrl = `${env.frontendUrl}/my/reservations`;
+  return sendEmail({
+    to: user.email,
+    subject: `Reservacion confirmada - ${event.title}`,
+    html: `
+      <h2>Hola ${user.name}</h2>
+      <p>Tu reservacion para <strong>${event.title}</strong> fue confirmada.</p>
+      <ul>
+        <li>Fecha: ${formatDate(event.date)}</li>
+        <li>Lugar: ${event.location}</li>
+        <li>Espacios: ${reservation.quantity}</li>
+        <li>Total: ${reservation.total}</li>
+        <li>Codigo de entrada: ${ticket.code}</li>
+      </ul>
+      <p>Puedes ver tu entrada con el codigo QR en <a href="${ticketsUrl}">Mis reservaciones</a>.</p>
+    `,
+    text: `Hola ${user.name}, tu reservacion para ${event.title} fue confirmada. Codigo de entrada: ${ticket.code}. Ver entradas: ${ticketsUrl}`,
+  });
+}
+
+async function sendReservationCancelledEmail(user, event, reservation, byOrganizer = false) {
+  const reason = byOrganizer
+    ? 'porque el organizador cancelo el evento'
+    : 'tal como lo solicitaste';
+  return sendEmail({
+    to: user.email,
+    subject: `Reservacion cancelada - ${event.title}`,
+    html: `
+      <h2>Hola ${user.name}</h2>
+      <p>Tu reservacion de ${reservation.quantity} espacio(s) para <strong>${event.title}</strong> fue cancelada ${reason}.</p>
+      <p>Tu entrada ya no es valida.</p>
+    `,
+    text: `Hola ${user.name}, tu reservacion para ${event.title} fue cancelada ${reason}.`,
+  });
+}
+
 function getTestInbox() {
   return testInbox;
 }
@@ -74,6 +119,8 @@ module.exports = {
   sendEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
+  sendReservationConfirmationEmail,
+  sendReservationCancelledEmail,
   getTestInbox,
   clearTestInbox,
 };
