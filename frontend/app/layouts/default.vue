@@ -111,7 +111,7 @@ watch(() => route.fullPath, () => {
     }
   }
 
-  .btn {
+  .btn:not(.outline) {
     color: $white;
   }
 

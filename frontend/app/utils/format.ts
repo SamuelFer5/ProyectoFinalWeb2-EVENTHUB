@@ -3,9 +3,13 @@ export function formatDate(value?: string | Date) {
   return new Date(value).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-export function formatMoney(value = 0) {
-  if (!value) return 'Gratis'
+export function formatAmount(value = 0) {
   return new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 }).format(value)
+}
+
+// Para precios de eventos: 0 se muestra como "Gratis".
+export function formatMoney(value = 0) {
+  return value ? formatAmount(value) : 'Gratis'
 }
 
 // Convierte una fecha a formato aceptado por <input type="datetime-local">.

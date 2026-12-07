@@ -64,7 +64,6 @@ async function onResend() {
       <button class="btn block" :disabled="loading">{{ loading ? 'Ingresando...' : 'Ingresar' }}</button>
     </form>
 
-    <p class="separator muted">o</p>
     <GoogleButton @credential="onGoogle" />
 
     <div class="links">
@@ -76,11 +75,6 @@ async function onResend() {
 </template>
 
 <style scoped>
-.separator {
-  text-align: center;
-  margin: 1rem 0;
-}
-
 .links {
   display: flex;
   flex-direction: column;

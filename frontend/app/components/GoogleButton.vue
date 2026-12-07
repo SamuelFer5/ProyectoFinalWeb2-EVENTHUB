@@ -28,6 +28,7 @@ onMounted(() => {
 
 <template>
   <div v-if="config.public.googleClientId" class="google">
+    <p class="muted">o</p>
     <div ref="container" />
   </div>
 </template>
@@ -35,6 +36,8 @@ onMounted(() => {
 <style scoped>
 .google {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.5rem;
 }
 </style>

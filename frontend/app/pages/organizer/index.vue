@@ -65,7 +65,7 @@ onMounted(async () => {
       <StatCard label="Espacios disponibles" :value="stats.totals.availableSpots" />
       <StatCard label="Borradores" :value="stats.totals.draftEvents" />
       <StatCard label="Cancelados" :value="stats.totals.cancelledEvents" />
-      <StatCard label="Ingresos" :value="formatMoney(stats.totals.revenue)" />
+      <StatCard label="Ingresos" :value="formatAmount(stats.totals.revenue)" />
     </div>
 
     <div class="grid cols-2 section">
