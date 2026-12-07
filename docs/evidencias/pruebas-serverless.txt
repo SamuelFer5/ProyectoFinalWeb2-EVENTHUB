@@ -1,0 +1,15 @@
+
+> eventhub-serverless@1.0.0 test
+> node --test tests/csv.test.js
+
+✔ escapa comas, comillas y saltos de linea (0.8014ms)
+✔ arma filas con ocupacion e ingresos (1.5287ms)
+✔ genera CSV con encabezados y resumen (0.2692ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.7809

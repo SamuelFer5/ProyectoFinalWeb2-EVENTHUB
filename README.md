@@ -17,6 +17,7 @@ Equipo: Samuel Fernandez Ramirez y Alejandro Corrales Rivera.
 - [Pruebas automatizadas](#pruebas-automatizadas)
 - [Despliegue](#despliegue)
 - [Evidencias](#evidencias)
+- [Uso de herramientas de IA](#uso-de-herramientas-de-ia)
 
 ## Arquitectura general
 
@@ -325,10 +326,23 @@ cd serverless && npm test     # node:test para el generador de CSV
 
 ## Evidencias
 
-Carpeta sugerida `docs/evidencias/` con:
+Las evidencias del despliegue en produccion estan en [`docs/evidencias/`](docs/evidencias/README.md):
+capturas de la aplicacion, correos enviados con Resend, reportes CSV, ejecucion automatica del cron,
+almacenamiento en S3 y salida de las pruebas automatizadas.
 
-- Capturas de la aplicacion por rol (asistente, organizador, administrador).
-- Correos recibidos (verificacion, recuperacion, confirmacion, cancelacion, reporte diario y recordatorio).
-- Reporte CSV descargado y listado del bucket: `aws s3 ls s3://<bucket>/reports/ --recursive`.
-- Ejecucion automatica del cron: `aws logs tail /aws/lambda/eventhub-dailyReports --since 1d`.
-- Salida de `npm test` del backend y del serverless.
+Comandos para regenerarlas:
+
+- Pruebas: `cd backend && npm test` y `cd serverless && npm test`.
+- Bucket: `aws s3 ls s3://<bucket>/ --recursive`.
+- Cron: `aws logs tail /aws/lambda/eventhub-dailyReports --since 1d`.
+
+## Uso de herramientas de IA
+
+Se utilizo un asistente de IA (Claude) como apoyo en las partes mas complejas del proyecto:
+
+- Control de concurrencia en las reservaciones (actualizacion atomica de cupos e indice unico por usuario y evento).
+- Funcion serverless de reportes y su ejecucion programada con EventBridge.
+- Despliegue en AWS (EC2, S3, Lambda, API Gateway, IAM y HTTPS).
+- Pruebas de concurrencia e integracion.
+
+Todo el codigo generado fue revisado, probado y adaptado por el equipo, que es responsable de explicarlo y defenderlo.

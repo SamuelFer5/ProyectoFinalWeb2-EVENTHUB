@@ -1,0 +1,40 @@
+EventHub - prueba de punta a punta contra produccion (https://3-151-178-87.sslip.io)
+Fecha: 08/12/2026 00:31 (hora de Costa Rica)
+
+OK   login organizador 200
+OK   login asistente 200
+OK   login con contrasena mala rechazado 401
+OK   /auth/me 
+OK   refresh token 200
+OK   categorias (seed) 5
+OK   asistente no puede crear eventos 403
+OK   crear evento (borrador) 201
+OK   subir imagen a S3 200 
+OK   imagen publica accesible https://eventhub-files-797129634615.s3.us-east-2.amazonaws.com/events/a05f6793-309b-4251-8666-60e47b607f62.png
+OK   publicar evento 200
+OK   evento visible en listado publico 
+OK   reservar 2 cupos 201 
+OK   segunda reserva activa rechazada 409
+OK   organizador no puede reservar 403
+OK   cupos descontados 1
+OK   ticket generado 
+OK   ticket con QR https://3-151-178-87.sslip.io/tickets/verify/7a42310d-7fdd-4376-803c-9175afb22b43
+OK   organizador verifica ticket 200
+OK   check-in 200
+OK   segundo check-in rechazado 409
+OK   asistente no puede hacer check-in 403
+OK   crear evento publicado gratis 201
+OK   reservar evento gratis 201
+OK   cancelar reserva 200 
+OK   cupo devuelto al cancelar 5
+OK   organizador ve reservas del evento 200
+OK   mis reservas 
+OK   dashboard organizador {"totalEvents":6,"activeEvents":6,"draftEvents":0,"cancelledEvents":0,"totalCapacity":24,"availableSpots":18,"reservedSpots":6,"occupancyRate":25,"confirmedRese
+OK   generar reporte (Lambda) 201 
+OK   listar reportes 
+OK   descargar CSV desde S3 Evento,Fecha,Estado,Capacidad,Reservados,Disponibles,Ocupacion %,Reservaciones confirmadas,Reservaciones canceladas,Ingresos
+OK   resena antes del evento rechazada 400
+OK   logout 200
+OK   refresh tras logout rechazado 401
+
+35 OK, 0 fallos

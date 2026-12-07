@@ -1,0 +1,7 @@
+Evento,Fecha,Estado,Capacidad,Reservados,Disponibles,Ocupacion %,Reservaciones confirmadas,Reservaciones canceladas,Ingresos
+QA Concierte de prueba,2026-12-17T21:36:58.440Z,published,3,2,1,66.7,1,0,10000
+QA Taller cancelable,2026-12-17T21:36:58.440Z,published,5,0,5,0,0,1,0
+QA Concierte de prueba,2026-12-17T21:40:29.439Z,published,3,2,1,66.7,1,0,10000
+QA Taller cancelable,2026-12-17T21:40:29.439Z,published,5,0,5,0,0,1,0
+QA Concierte de prueba,2026-12-18T00:31:26.052Z,published,3,2,1,66.7,1,0,10000
+QA Taller cancelable,2026-12-18T00:31:26.052Z,published,5,0,5,0,0,1,0

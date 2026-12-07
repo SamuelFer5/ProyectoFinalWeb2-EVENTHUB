@@ -1,0 +1,45 @@
+EventHub backend - pruebas automatizadas (Jest + Supertest)
+Fecha: 7/12/2026, 6:30:51 p. m.
+Comando: cd backend && npm test
+
+PASS tests/integration/reservations.test.js
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › reserva, descuenta espacios, genera entrada con QR y envia correo (613 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › valida evento no publicado, finalizado, cantidad y rol (146 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › concurrencia: muchas reservas simultaneas no sobrepasan la capacidad (494 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › concurrencia: el ultimo espacio solo lo obtiene un usuario (120 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › cancelacion devuelve espacios, invalida la entrada y respeta el limite de 24 horas (620 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › el organizador valida la entrada una sola vez y ve las reservaciones de su evento (191 ms)
+  ✓ Reservaciones y entradas (/api/events/:id/reservations, /api/reservations, /api/tickets) › al cancelar el evento se cancelan sus reservaciones (126 ms)
+
+PASS tests/integration/reviews.test.js
+  ✓ Comentarios y calificaciones (/api/events/:id/reviews, /api/reviews) › solo asistentes con reservacion califican, se calcula el promedio y no se duplica (283 ms)
+  ✓ Comentarios y calificaciones (/api/events/:id/reviews, /api/reviews) › no se puede calificar un evento que aun no ocurre (107 ms)
+  ✓ Comentarios y calificaciones (/api/events/:id/reviews, /api/reviews) › el administrador modera y elimina comentarios (173 ms)
+
+PASS tests/integration/auth.test.js
+  ✓ Auth endpoints (/api/auth) › flujo completo: registro, verificacion de correo, login, refresh con rotacion y logout (212 ms)
+  ✓ Auth endpoints (/api/auth) › flujo de recuperacion y restablecimiento de contrasena invalida sesiones previas (270 ms)
+  ✓ Auth endpoints (/api/auth) › validaciones de registro rechazan rol admin y datos invalidos (8 ms)
+
+PASS tests/integration/dashboards.test.js
+  ✓ Dashboards y reportes (/api/dashboard, /api/reports) › dashboard del organizador calcula ocupacion y reservaciones con datos reales (170 ms)
+  ✓ Dashboards y reportes (/api/dashboard, /api/reports) › dashboard del administrador muestra estadisticas generales (155 ms)
+  ✓ Dashboards y reportes (/api/dashboard, /api/reports) › reportes: llama a la funcion serverless y entrega URL firmada solo al dueno (108 ms)
+
+PASS tests/integration/usersAndCategories.test.js
+  ✓ Users, RBAC y Categories (/api/users, /api/categories) › protege rutas administrativas con 401 y 403 segun autenticacion y rol (180 ms)
+  ✓ Users, RBAC y Categories (/api/users, /api/categories) › permite actualizar perfil propio y que el admin cambie rol o desactive otro usuario (143 ms)
+  ✓ Users, RBAC y Categories (/api/users, /api/categories) › CRUD de categorias restringido a admin y listado publico (112 ms)
+
+PASS tests/integration/events.test.js
+  ✓ Events endpoints (/api/events) › ciclo de vida de eventos, permisos por propietario y filtros publicos (310 ms)
+  ✓ Events endpoints (/api/events) › expone documentacion OpenAPI y endpoint de salud (8 ms)
+
+PASS tests/unit/authService.test.js
+  ✓ authService (pruebas unitarias) › registra un usuario con contrasena hasheada y envia correo de verificacion (74 ms)
+  ✓ authService (pruebas unitarias) › rechaza registro duplicado con HttpError 409 (48 ms)
+  ✓ authService (pruebas unitarias) › crea y autentica usuario con Google OAuth usando verificador (8 ms)
+  ✓ authService (pruebas unitarias) › rechaza refresh token invalido con 401 (2 ms)
+
+Suites: 7 de 7 pasaron
+Tests:  25 de 25 pasaron

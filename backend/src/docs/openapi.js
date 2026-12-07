@@ -14,6 +14,10 @@ const openapiSpec = {
   },
   servers: [
     {
+      url: '/',
+      description: 'Servidor actual (mismo dominio donde se abre la documentacion)',
+    },
+    {
       url: 'http://localhost:3000',
       description: 'Servidor local',
     },

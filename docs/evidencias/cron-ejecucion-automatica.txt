@@ -1,0 +1,17 @@
+EventHub - ejecucion automatica del cron diario
+Regla EventBridge: eventhub-daily-reports  cron(0 5 * * ? *)  (11:00 p. m. hora de Costa Rica)
+Funcion: eventhub-dailyReports
+Comando: aws logs filter-log-events --log-group-name /aws/lambda/eventhub-dailyReports
+
+2026-12-08T05:00:40.040Z  INFO   dailyReports iniciado 2026-12-08T05:00:40.038Z aws.events
+2026-12-08T05:00:42.273Z  ERROR  Error con el organizador 6b1726525e097347865a0185: Resend respondio 403:
+                                 "You can only send testing emails to your own email address (...)"
+2026-12-08T05:00:42.618Z  INFO   dailyReports terminado {"reports":1,"emails":0,"reminders":1,"finishedAt":"2026-12-08T05:00:42.618Z"}
+Duration: 2636.11 ms   Billed Duration: 3286 ms   Memory Size: 256 MB   Max Memory Used: 131 MB
+
+Notas:
+- "aws.events" indica que la ejecucion la disparo EventBridge (no una invocacion manual).
+- reports: 1 -> se genero el reporte diario del organizador y se guardo en S3 (reports/<organizador>/daily-...csv).
+- reminders: 1 -> se envio el recordatorio del evento de las proximas 24 horas al asistente (ver capturas/15-correo-recordatorio.jpg).
+- emails: 0 -> el correo del reporte no se envio porque la cuenta organizadora de prueba usa un alias y el plan
+  gratuito de Resend sin dominio propio solo entrega al correo del dueno de la cuenta.

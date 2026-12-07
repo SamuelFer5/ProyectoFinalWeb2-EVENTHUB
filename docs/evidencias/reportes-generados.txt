@@ -1,0 +1,12 @@
+EventHub - reportes generados por la funcion serverless (coleccion "reports" en MongoDB Atlas)
+Origen: GET /api/reports del organizador de prueba
+
+Fecha (UTC)                Tipo     Eventos  Reservas  Cupos  Ingresos  Archivo en S3
+2026-12-08T05:00:41.073Z   daily    8        4         8      37000     reports/6b1726525e097347865a0185/daily-2026-12-08T05-00-41-073Z.csv
+2026-12-08T00:31:29.421Z   manual   6        3         6      30000     reports/6b1726525e097347865a0185/manual-2026-12-08T00-31-29-421Z.csv
+2026-12-07T21:40:33.709Z   manual   4        2         4      20000     reports/6b1726525e097347865a0185/manual-2026-12-07T21-40-33-709Z.csv
+2026-12-07T21:40:11.298Z   daily    2        1         2      10000     reports/6b1726525e097347865a0185/daily-2026-12-07T21-40-11-298Z.csv
+2026-12-07T21:37:18.757Z   daily    2        1         2      10000     reports/6b1726525e097347865a0185/daily-2026-12-07T21-37-18-757Z.csv
+2026-12-07T21:37:02.502Z   manual   2        1         2      10000     reports/6b1726525e097347865a0185/manual-2026-12-07T21-37-02-502Z.csv
+
+Total: 6 reportes. Se descargaron con URL firmada de S3 (vigencia 15 minutos) el ultimo manual y el ultimo diario.
