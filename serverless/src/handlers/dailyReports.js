@@ -12,10 +12,12 @@ export const main = async (event, context) => {
 
   const organizers = await findOrganizersWithEvents();
   let reports = 0;
+  let emails = 0;
 
   for (const organizer of organizers) {
     try {
       const report = await buildOrganizerReport(organizer._id.toString(), 'daily');
+      reports += 1;
       // 7 dias es la vigencia maxima de una URL firmada de S3.
       const url = await signedUrl(report.key, 7 * 24 * 60 * 60);
       await sendEmail({
@@ -32,14 +34,14 @@ export const main = async (event, context) => {
           <p><a href="${url}">Descargar reporte CSV</a> (enlace valido por 7 dias)</p>`,
         text: `Hola ${organizer.name}, descarga tu reporte diario aqui: ${url}`,
       });
-      reports += 1;
+      emails += 1;
     } catch (err) {
       console.error(`Error con el organizador ${organizer._id}:`, err.message);
     }
   }
 
   const reminders = await sendUpcomingReminders();
-  const result = { reports, reminders, finishedAt: new Date().toISOString() };
+  const result = { reports, emails, reminders, finishedAt: new Date().toISOString() };
   console.log('dailyReports terminado', JSON.stringify(result));
   return result;
 };
