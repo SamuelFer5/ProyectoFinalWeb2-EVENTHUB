@@ -42,6 +42,11 @@ const env = {
     secretAccessKey: process.env.STORAGE_SECRET_ACCESS_KEY || '',
     publicUrl: process.env.STORAGE_PUBLIC_URL || '',
   },
+
+  reports: {
+    serviceUrl: process.env.REPORTS_SERVICE_URL || '',
+    apiKey: process.env.REPORTS_API_KEY || '',
+  },
 };
 
 function validateRequiredEnv() {

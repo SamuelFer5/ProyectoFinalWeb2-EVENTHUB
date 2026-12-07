@@ -15,6 +15,8 @@ const eventRoutes = require('./routes/eventRoutes');
 const reservationRoutes = require('./routes/reservationRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 
 const app = express();
 
@@ -77,6 +79,8 @@ app.use('/api/events', eventRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
