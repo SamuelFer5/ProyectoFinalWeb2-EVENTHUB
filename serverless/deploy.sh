@@ -20,14 +20,25 @@ fi
 RESEND_API_KEY="${RESEND_API_KEY:-}"
 export MONGODB_URI REPORTS_API_KEY RESEND_API_KEY BUCKET
 
-# Bucket privado para imagenes y reportes.
+# Bucket para imagenes y reportes.
+# Solo la carpeta events/ (imagenes) es de lectura publica; reports/ queda privada y se descarga con URL firmada.
 if ! aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
   aws s3api create-bucket --bucket "$BUCKET" --region "$REGION" \
     --create-bucket-configuration LocationConstraint="$REGION" >/dev/null
-  aws s3api put-public-access-block --bucket "$BUCKET" \
-    --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
   echo "Bucket creado: $BUCKET"
 fi
+aws s3api put-public-access-block --bucket "$BUCKET" \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=false,RestrictPublicBuckets=false
+aws s3api put-bucket-policy --bucket "$BUCKET" --policy "{
+  \"Version\": \"2012-10-17\",
+  \"Statement\": [{
+    \"Sid\": \"PublicEventImages\",
+    \"Effect\": \"Allow\",
+    \"Principal\": \"*\",
+    \"Action\": \"s3:GetObject\",
+    \"Resource\": \"arn:aws:s3:::$BUCKET/events/*\"
+  }]
+}"
 
 npm install --omit=dev --no-audit --no-fund
 rm -f function.zip

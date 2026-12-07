@@ -1,3 +1,9 @@
+const idParam = { name: 'id', in: 'path', required: true, schema: { type: 'string' } };
+const codeParam = { name: 'code', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } };
+const pageQuery = { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1 } };
+const limitQuery = { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } };
+const statusQuery = (values) => ({ name: 'status', in: 'query', schema: { type: 'string', enum: values } });
+
 const openapiSpec = {
   openapi: '3.0.3',
   info: {
@@ -18,6 +24,11 @@ const openapiSpec = {
     { name: 'Usuarios', description: 'Perfil y administracion de usuarios y roles' },
     { name: 'Categorias', description: 'Catalogo y administracion de categorias' },
     { name: 'Eventos', description: 'Publicacion, busqueda y administracion de eventos' },
+    { name: 'Reservaciones', description: 'Reservas con control de concurrencia y cancelacion' },
+    { name: 'Entradas', description: 'Entradas digitales con QR y validacion de ingreso' },
+    { name: 'Comentarios', description: 'Calificaciones, comentarios y moderacion' },
+    { name: 'Dashboards', description: 'Estadisticas para organizador y administrador' },
+    { name: 'Reportes', description: 'Reportes CSV generados por la funcion serverless (AWS Lambda)' },
   ],
   components: {
     securitySchemes: {
@@ -84,6 +95,54 @@ const openapiSpec = {
           status: { type: 'string', enum: ['draft', 'published', 'cancelled', 'completed'] },
           averageRating: { type: 'number' },
           reviewsCount: { type: 'integer' },
+        },
+      },
+      Reservation: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          event: { $ref: '#/components/schemas/Event' },
+          user: { $ref: '#/components/schemas/User' },
+          quantity: { type: 'integer', minimum: 1, maximum: 10 },
+          unitPrice: { type: 'number' },
+          total: { type: 'number' },
+          status: { type: 'string', enum: ['confirmed', 'cancelled'] },
+          cancelledAt: { type: 'string', format: 'date-time' },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      Ticket: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          code: { type: 'string', format: 'uuid' },
+          quantity: { type: 'integer' },
+          status: { type: 'string', enum: ['valid', 'used', 'cancelled'] },
+          usedAt: { type: 'string', format: 'date-time' },
+          verifyUrl: { type: 'string' },
+          qrCode: { type: 'string', description: 'Imagen PNG en base64 (data URL)' },
+        },
+      },
+      Review: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          rating: { type: 'integer', minimum: 1, maximum: 5 },
+          comment: { type: 'string' },
+          isHidden: { type: 'boolean' },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      Report: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          type: { type: 'string', enum: ['manual', 'daily'] },
+          format: { type: 'string' },
+          key: { type: 'string' },
+          eventsCount: { type: 'integer' },
+          reservationsCount: { type: 'integer' },
+          createdAt: { type: 'string', format: 'date-time' },
         },
       },
       Pagination: {
@@ -590,6 +649,209 @@ const openapiSpec = {
           },
         },
         responses: { 200: { description: 'Imagen subida y asociada al evento' } },
+      },
+    },
+    '/api/events/{id}/reservations': {
+      post: {
+        tags: ['Reservaciones'],
+        summary: 'Reservar espacios (asistente). Operacion atomica, evita sobreventa',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          content: {
+            'application/json': {
+              schema: { type: 'object', properties: { quantity: { type: 'integer', minimum: 1, maximum: 10, default: 1 } } },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Reservacion confirmada con su entrada digital' },
+          400: { description: 'Evento no publicado, finalizado o cantidad invalida' },
+          409: { description: 'Sin espacios suficientes o reservacion duplicada' },
+        },
+      },
+      get: {
+        tags: ['Reservaciones'],
+        summary: 'Reservaciones de un evento (organizador dueno o admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam, statusQuery(['confirmed', 'cancelled']), pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado' }, 403: { description: 'Sin permisos' } },
+      },
+    },
+    '/api/reservations/mine': {
+      get: {
+        tags: ['Reservaciones'],
+        summary: 'Historial de reservaciones del usuario',
+        security: [{ bearerAuth: [] }],
+        parameters: [statusQuery(['confirmed', 'cancelled']), pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado' } },
+      },
+    },
+    '/api/reservations': {
+      get: {
+        tags: ['Reservaciones'],
+        summary: 'Todas las reservaciones (admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [statusQuery(['confirmed', 'cancelled']), pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado' } },
+      },
+    },
+    '/api/reservations/{id}': {
+      get: {
+        tags: ['Reservaciones'],
+        summary: 'Detalle de una reservacion (dueno, organizador del evento o admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'Reservacion' }, 404: { description: 'No encontrada' } },
+      },
+    },
+    '/api/reservations/{id}/cancel': {
+      patch: {
+        tags: ['Reservaciones'],
+        summary: 'Cancelar reservacion propia (hasta 24 horas antes del evento)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'Reservacion cancelada y espacios devueltos' }, 400: { description: 'Fuera de plazo o ya cancelada' } },
+      },
+    },
+    '/api/tickets/mine': {
+      get: {
+        tags: ['Entradas'],
+        summary: 'Entradas del usuario con codigo QR',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'Entradas', content: { 'application/json': { schema: { type: 'object', properties: { data: { type: 'array', items: { $ref: '#/components/schemas/Ticket' } } } } } } } },
+      },
+    },
+    '/api/tickets/{id}': {
+      get: {
+        tags: ['Entradas'],
+        summary: 'Detalle de una entrada propia',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'Entrada con QR' } },
+      },
+    },
+    '/api/tickets/code/{code}': {
+      get: {
+        tags: ['Entradas'],
+        summary: 'Consultar una entrada por codigo (organizador del evento o admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [codeParam],
+        responses: { 200: { description: 'Estado de la entrada' }, 403: { description: 'No es el organizador' } },
+      },
+    },
+    '/api/tickets/code/{code}/check-in': {
+      patch: {
+        tags: ['Entradas'],
+        summary: 'Registrar ingreso. Una entrada solo se puede usar una vez',
+        security: [{ bearerAuth: [] }],
+        parameters: [codeParam],
+        responses: { 200: { description: 'Ingreso registrado' }, 409: { description: 'La entrada ya fue utilizada' } },
+      },
+    },
+    '/api/events/{id}/reviews': {
+      get: {
+        tags: ['Comentarios'],
+        summary: 'Comentarios visibles y promedio de calificaciones',
+        parameters: [idParam, pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado con resumen { average, count }' } },
+      },
+      post: {
+        tags: ['Comentarios'],
+        summary: 'Calificar evento (requiere reservacion confirmada y evento finalizado)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['rating'],
+                properties: { rating: { type: 'integer', minimum: 1, maximum: 5 }, comment: { type: 'string', maxLength: 1000 } },
+              },
+            },
+          },
+        },
+        responses: { 201: { description: 'Comentario creado' }, 403: { description: 'Sin reservacion' }, 409: { description: 'Ya califico' } },
+      },
+    },
+    '/api/reviews': {
+      get: {
+        tags: ['Comentarios'],
+        summary: 'Todos los comentarios para moderacion (admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'hidden', in: 'query', schema: { type: 'string', enum: ['true', 'false'] } }, pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado' } },
+      },
+    },
+    '/api/reviews/{id}': {
+      patch: {
+        tags: ['Comentarios'],
+        summary: 'Editar comentario propio',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'Comentario actualizado' } },
+      },
+      delete: {
+        tags: ['Comentarios'],
+        summary: 'Eliminar comentario propio (o admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 204: { description: 'Eliminado' } },
+      },
+    },
+    '/api/reviews/{id}/moderate': {
+      patch: {
+        tags: ['Comentarios'],
+        summary: 'Ocultar o mostrar comentario (admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', properties: { isHidden: { type: 'boolean' } } } } },
+        },
+        responses: { 200: { description: 'Comentario moderado' } },
+      },
+    },
+    '/api/dashboard/organizer': {
+      get: {
+        tags: ['Dashboards'],
+        summary: 'Estadisticas del organizador (agregaciones de MongoDB)',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'Totales, ocupacion por evento, proximos eventos y reservaciones por dia' } },
+      },
+    },
+    '/api/dashboard/admin': {
+      get: {
+        tags: ['Dashboards'],
+        summary: 'Estadisticas generales (admin)',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'Usuarios por rol, eventos, reservaciones, comentarios y top eventos' } },
+      },
+    },
+    '/api/reports': {
+      post: {
+        tags: ['Reportes'],
+        summary: 'Generar reporte CSV llamando a la Lambda por API Gateway',
+        security: [{ bearerAuth: [] }],
+        responses: { 201: { description: 'Reporte generado en S3' }, 503: { description: 'Servicio de reportes no configurado' } },
+      },
+      get: {
+        tags: ['Reportes'],
+        summary: 'Listar reportes del organizador',
+        security: [{ bearerAuth: [] }],
+        parameters: [pageQuery, limitQuery],
+        responses: { 200: { description: 'Listado paginado de reportes' } },
+      },
+    },
+    '/api/reports/{id}/download': {
+      get: {
+        tags: ['Reportes'],
+        summary: 'URL firmada de S3 para descargar el reporte (vence en 15 minutos)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: '{ url, expiresIn }' } },
       },
     },
   },
