@@ -10,10 +10,9 @@ const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const { env } = require('../config/env');
 const HttpError = require('../utils/HttpError');
 
+// Basta con el bucket: si no hay access keys, el SDK usa el rol IAM de la instancia EC2.
 function isStorageConfigured() {
-  return Boolean(
-    env.storage.bucket && env.storage.accessKeyId && env.storage.secretAccessKey
-  );
+  return Boolean(env.storage.bucket);
 }
 
 let s3Client = null;
@@ -26,11 +25,14 @@ function getClient() {
   if (!s3Client) {
     const config = {
       region: env.storage.region || 'auto',
-      credentials: {
+    };
+
+    if (env.storage.accessKeyId && env.storage.secretAccessKey) {
+      config.credentials = {
         accessKeyId: env.storage.accessKeyId,
         secretAccessKey: env.storage.secretAccessKey,
-      },
-    };
+      };
+    }
 
     if (env.storage.endpoint) {
       config.endpoint = env.storage.endpoint;
