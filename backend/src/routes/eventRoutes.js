@@ -1,6 +1,7 @@
 const express = require('express');
 const eventController = require('../controllers/eventController');
 const reservationController = require('../controllers/reservationController');
+const reviewController = require('../controllers/reviewController');
 const authenticate = require('../middlewares/authMiddleware');
 const optionalAuthenticate = require('../middlewares/optionalAuthMiddleware');
 const authorize = require('../middlewares/roleMiddleware');
@@ -16,6 +17,7 @@ const {
   createReservationSchema,
   eventReservationsSchema,
 } = require('../validators/reservationValidator');
+const { eventReviewsSchema, createReviewSchema } = require('../validators/reviewValidator');
 
 const router = express.Router();
 
@@ -86,6 +88,14 @@ router.get(
   authorize('organizer', 'admin'),
   validate(eventReservationsSchema),
   reservationController.listEventReservations
+);
+router.get('/:id/reviews', validate(eventReviewsSchema), reviewController.listEventReviews);
+router.post(
+  '/:id/reviews',
+  authenticate,
+  authorize('attendee'),
+  validate(createReviewSchema),
+  reviewController.createReview
 );
 
 module.exports = router;
