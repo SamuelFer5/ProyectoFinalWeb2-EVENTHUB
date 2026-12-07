@@ -1,0 +1,283 @@
+@use 'sass:color';
+@use 'variables' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: $text;
+  background: $bg;
+  line-height: 1.5;
+}
+
+a {
+  color: $primary;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.container {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.page {
+  padding: 1.5rem 0 3rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  padding: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+
+  &.cols-2 {
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &.cols-3 {
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @include desktop {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &.cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+    @include desktop {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: $primary;
+  color: $white;
+  text-decoration: none;
+  transition: background 0.15s;
+
+  &:hover {
+    background: $primary-dark;
+    text-decoration: none;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &.outline {
+    background: $white;
+    color: $primary;
+    border-color: $primary;
+
+    &:hover {
+      background: $primary-light;
+    }
+  }
+
+  &.danger {
+    background: $danger;
+
+    &:hover {
+      background: color.adjust($danger, $lightness: -8%);
+    }
+  }
+
+  &.success {
+    background: $success;
+  }
+
+  &.small {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  &.block {
+    width: 100%;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: $white;
+
+  &:focus {
+    outline: 2px solid $primary-light;
+    border-color: $primary;
+  }
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.auth-box {
+  max-width: 430px;
+  margin: 2.5rem auto;
+}
+
+.alert {
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+
+  &.error {
+    background: color.adjust($danger, $lightness: 36%);
+    color: color.adjust($danger, $lightness: -15%);
+  }
+
+  &.success {
+    background: color.adjust($success, $lightness: 50%);
+    color: color.adjust($success, $lightness: -10%);
+  }
+
+  &.info {
+    background: $primary-light;
+    color: $primary-dark;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: $primary-light;
+  color: $primary-dark;
+
+  &.published,
+  &.confirmed,
+  &.valid {
+    background: color.adjust($success, $lightness: 50%);
+    color: color.adjust($success, $lightness: -10%);
+  }
+
+  &.cancelled {
+    background: color.adjust($danger, $lightness: 36%);
+    color: color.adjust($danger, $lightness: -15%);
+  }
+
+  &.draft,
+  &.used {
+    background: #eceef3;
+    color: $muted;
+  }
+}
+
+.muted {
+  color: $muted;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.6rem;
+    border-bottom: 1px solid $border;
+    vertical-align: middle;
+  }
+
+  th {
+    color: $muted;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.empty {
+  text-align: center;
+  color: $muted;
+  padding: 2rem 1rem;
+}

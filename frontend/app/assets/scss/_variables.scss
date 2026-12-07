@@ -1,0 +1,28 @@
+$primary: #5b3cc4;
+$primary-dark: #452d99;
+$primary-light: #efeafd;
+$success: #1f9d55;
+$danger: #d64545;
+$warning: #c98a12;
+$text: #1f2333;
+$muted: #6b7083;
+$border: #e3e5ee;
+$bg: #f6f7fb;
+$white: #ffffff;
+$radius: 10px;
+$shadow: 0 2px 10px rgba(31, 35, 51, 0.07);
+
+$tablet: 768px;
+$desktop: 1024px;
+
+@mixin tablet {
+  @media (min-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: $desktop) {
+    @content;
+  }
+}
