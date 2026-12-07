@@ -82,7 +82,9 @@ async function register({ name, email, password, role = 'attendee' }) {
     emailVerificationExpiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
   });
 
-  await emailService.sendVerificationEmail(user, verificationToken);
+  await emailService
+    .sendVerificationEmail(user, verificationToken)
+    .catch((err) => console.error('No se pudo enviar el correo de verificacion:', err.message));
 
   return {
     user: user.toPublic(),
@@ -121,7 +123,9 @@ async function resendVerification(email) {
   user.emailVerificationExpiresAt = new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS);
   await user.save();
 
-  await emailService.sendVerificationEmail(user, verificationToken);
+  await emailService
+    .sendVerificationEmail(user, verificationToken)
+    .catch((err) => console.error('No se pudo enviar el correo de verificacion:', err.message));
 
   return {
     message: 'Si el correo existe y esta pendiente de verificacion, enviaremos un nuevo enlace.',
@@ -262,7 +266,9 @@ async function forgotPassword(email) {
     user.passwordResetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
     await user.save();
 
-    await emailService.sendPasswordResetEmail(user, resetToken);
+    await emailService
+      .sendPasswordResetEmail(user, resetToken)
+      .catch((err) => console.error('No se pudo enviar el correo de recuperacion:', err.message));
   }
 
   return {
