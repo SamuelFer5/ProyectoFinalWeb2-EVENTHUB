@@ -1,0 +1,17 @@
+{
+  "name": "eventhub-serverless",
+  "version": "1.0.0",
+  "description": "Funciones AWS Lambda de EventHub: reportes CSV, reportes diarios y recordatorios",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/csv.test.js",
+    "invoke:report": "node scripts/invoke-local.mjs generateReport",
+    "invoke:daily": "node scripts/invoke-local.mjs dailyReports"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "mongodb": "^6.10.0"
+  }
+}
